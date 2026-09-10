@@ -1,0 +1,25 @@
+# Secrets
+.envrc
+.env
+.env.*
+!.env.example
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+*.egg-info
+build/
+dist/
+wheels/
+
+# Virtual environments
+.venv/
+
+# uv
+uv.lock.local
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

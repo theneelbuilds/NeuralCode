@@ -1,5 +1,6 @@
 import argparse
 
+from . import auto
 from . import commands
 from . import compact
 from . import history
@@ -23,6 +24,10 @@ def main():
     )
     parser.add_argument("--debug", action="store_true", help="show the raw model response")
     parser.add_argument(
+        "--permission-mode", choices=["default", "auto"], default=None,
+        help="auto: a reviewer model answers permission questions; you hear only about repeated blocks",
+    )
+    parser.add_argument(
         "--settings", metavar="FILE",
         help="a settings file, merged over HOME/settings.json and ./.agents/settings.json",
     )
@@ -39,7 +44,7 @@ def main():
     settings.load(cli)
     settings.apply()
 
-    ui.banner(sandbox.name(), home=cli.home and str(HOME))
+    ui.banner(sandbox.name(), home=cli.home and str(HOME), auto=auto.ON)
 
     messages = [settings.system_message()]
     if cli.resume:
@@ -85,6 +90,7 @@ def main():
             if not message.tool_calls:
                 break
 
+            auto.watch(messages)
             for tool_call in message.tool_calls:
                 args, result = execute(tool_call)
                 ui.tool(tool_call.function.name, args, result)

@@ -1,6 +1,7 @@
 import json
 import subprocess
 
+from . import auto
 from . import history
 from . import sandbox
 from .permissions import check
@@ -18,7 +19,7 @@ def bash(command: str) -> str:
         # problem to work around, not a reason to take the session down.
         return (
             f"Timed out after {expired.timeout}s and was killed. "
-            "Narrow it down - search inside the working directory rather then /."
+            "Narrow it down - search inside the working directory rather than /."
         )
     return history.cap((result.stdout + result.stderr) or "(no output)")
 
@@ -80,7 +81,11 @@ def execute(tool_call):
         action, reason = check(name, args)
         if action == "deny":
             return args, f"Blocked by policy: {reason}"
-        if action == "ask" and not ui.approve(reason):
+        if action == "ask" and auto.ON:
+            allowed, refusal = auto.review(name, args, reason, ui)
+            if not allowed:
+                return args, refusal
+        elif action == "ask" and not ui.approve(reason):
             return args, "The user denied this tool call."
         return args, TOOLS[name](**args)
     except TypeError as mismatch:

@@ -232,6 +232,8 @@ def apply():
         Path(p).expanduser().resolve() for p in rules.get("write_paths", [])
     )
 
+    auto.configure(SETTINGS)
+
     box = SETTINGS.get("sandbox", {})
     sandbox.WRITE_PATHS.extend(Path(p).expanduser().resolve() for p in box.get("write_paths", []))
     sandbox.DENY_READ.extend(Path(p).expanduser().resolve() for p in box.get("deny_read", []))

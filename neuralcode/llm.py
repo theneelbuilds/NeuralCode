@@ -57,14 +57,35 @@ TRANSIENT = (
 )
 
 
+def cache_marks(messages):
+    """Anthropic models only cache up to a marked message (others cache on their own).
+
+    Mark the system prompt, and the last two messages with text: the last is often a
+    reminder that is replaced on the next call, so the one before it is what the next
+    call can read back from the cache. Copies; the history itself is left alone."""
+    if not config.MODEL.startswith("anthropic/"):
+        return messages
+    texts = [i for i, m in enumerate(messages) if isinstance(m.get("content"), str) and m["content"]]
+    marks = set(texts[-2:]) | ({0} if messages and messages[0].get("role") == "system" else set())
+    return [
+        {**m, "content": [{"type": "text", "text": m["content"], "cache_control": {"type": "ephemeral"}}]}
+        if i in marks else m
+        for i, m in enumerate(messages)
+    ]
+
+
 def call_llm(messages, tools=None, retries=3):
     """Call the model. `tools=None` sends no tool schemas; pass the list to use tools."""
     last = None
     for attempt in range(retries):
         try:
-            kwargs = {"model": config.MODEL, "messages": messages}
+            kwargs = {"model": config.MODEL, "messages": cache_marks(messages)}
             if tools:
                 kwargs["tools"] = tools
+            if config.TEMPERATURE is not None:
+                kwargs["temperature"] = config.TEMPERATURE
+            if config.REASONING_EFFORT:
+                kwargs["extra_body"] = {"reasoning": {"effort": config.REASONING_EFFORT}}
             response = client.chat.completions.create(**kwargs)
         except TRANSIENT:
             time.sleep(0.5 * (attempt + 1))

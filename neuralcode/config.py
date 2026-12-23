@@ -12,9 +12,17 @@ if ENV_FILE.exists():
             key, value = line.split("=", 1)
             os.environ.setdefault(key.strip(), value.strip())
 
+missing = [key for key in ("BASE_URL", "API_KEY") if key not in os.environ]
+if missing:
+    raise SystemExit(f"no {' or '.join(missing)}: set it in the environment or in {ENV_FILE}")
+
 BASE_URL = os.environ["BASE_URL"]
 API_KEY = os.environ["API_KEY"]
 MODEL = os.environ.get("MODEL", "nex-agi/nex-n2.5-pro:free") # Change this to a better model
+# Sampling temperature; unset means the provider's default. Some models ignore it.
+TEMPERATURE = float(os.environ["TEMPERATURE"]) if os.environ.get("TEMPERATURE") else None
+# How hard a reasoning model thinks (low, medium, high), through OpenRouter; unset: its default.
+REASONING_EFFORT = os.environ.get("REASONING_EFFORT") or None
 
 # How much room the model has, and how we spend it.
 CONTEXT_WINDOW = int(

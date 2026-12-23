@@ -6,8 +6,9 @@ from . import history
 from . import session
 from .context import reminder
 from .home import HOME
-from .llm import SYSTEM_PROMPT, call_llm
+from .llm import call_llm
 from . import sandbox
+from . import settings
 from .todos import active_form
 from .tools import TOOL_SCHEMAS, execute
 from .ui import ui
@@ -21,11 +22,26 @@ def main():
         help="neural-code's own folder for keys, settings, skills and sessions (default ~/.agents)",
     )
     parser.add_argument("--debug", action="store_true", help="show the raw model response")
+    parser.add_argument(
+        "--settings", metavar="FILE",
+        help="a settings file, merged over HOME/settings.json and ./.agents/settings.json",
+    )
+    parser.add_argument(
+        "--tools", metavar="NAMES",
+        help="comma-separated tools the agent may use (built-in or custom); default all",
+    )
+    parser.add_argument("--append-system-prompt", metavar="TEXT", help="add text to the system prompt")
+    parser.add_argument(
+        "--append-system-prompt-file", metavar="FILE", help="add a file's text to the system prompt"
+    )
     cli = parser.parse_args()
+
+    settings.load(cli)
+    settings.apply()
 
     ui.banner(sandbox.name(), home=cli.home and str(HOME))
 
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [settings.system_message()]
     if cli.resume:
         saved = session.all_sessions()
         if saved:

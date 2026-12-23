@@ -53,6 +53,7 @@ def read(prompt="> "):
         HISTORY.parent.mkdir(parents=True, exist_ok=True)
         SESSION = PromptSession(
             history=FileHistory(str(HISTORY)),
-            style=STYLE
+            key_bindings=bindings,
+            style=STYLE,
         )
     return SESSION.prompt(HTML(f"<prompt>{prompt}</prompt>"))

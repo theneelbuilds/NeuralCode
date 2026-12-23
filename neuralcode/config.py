@@ -1,9 +1,10 @@
-"""Settings: real environment variables first, then ~/.agents/env."""
+"""Settings: real environment variables first, then the env file in neural-code's home."""
 
 import os
-from pathlib import Path
 
-ENV_FILE = Path.home() / ".agents" / "env"
+from .home import HOME
+
+ENV_FILE = HOME / "env"
 
 if ENV_FILE.exists():
     for line in ENV_FILE.read_text().splitlines():

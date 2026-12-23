@@ -5,6 +5,7 @@ from . import compact
 from . import history
 from . import session
 from .context import reminder
+from .home import HOME
 from .llm import SYSTEM_PROMPT, call_llm
 from . import sandbox
 from .todos import active_form
@@ -15,10 +16,14 @@ from .ui import ui
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--resume", action="store_true", help="continue the last session")
+    parser.add_argument(
+        "--home", metavar="DIR",
+        help="neural-code's own folder for keys, settings, skills and sessions (default ~/.agents)",
+    )
     parser.add_argument("--debug", action="store_true", help="show the raw model response")
     cli = parser.parse_args()
 
-    ui.banner(sandbox.name())
+    ui.banner(sandbox.name(), home=cli.home and str(HOME))
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     if cli.resume:

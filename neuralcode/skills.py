@@ -2,9 +2,11 @@ from pathlib import Path
 
 import yaml
 
-SKILL_DIRS = [ # If you're using Claude or OpenAI, change this accordingly. For now, I'm using .agents
+from .home import HOME
+
+SKILL_DIRS = [
     Path.cwd() / ".agents" / "skills",
-    Path.home() / ".agents" / "skills", 
+    HOME / "skills",
 ]
 
 
